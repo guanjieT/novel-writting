@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Novel Agent UI</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+    textarea { min-height: 180px; }
+    input, select, textarea, button { font: inherit; padding: 10px; }
+    .full { grid-column: 1 / -1; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; background: #fff; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #fafafa; padding: 16px; border-radius: 12px; }
+    .muted { color: #666; font-size: 14px; }
+    .error { color: #a00; }
+  </style>
+</head>
+<body>
+  <h1>Novel Agent UI</h1>
+  <p class="muted">本地模式使用内存版 RAG 和示例 agent；OpenAI 模式会调用 Responses API，并可选接入 hosted file_search。</p>
+  <form method="post" action="/run">
+    <label>
+      运行模式
+      <select name="mode">
+        <option value="local" {% if defaults.mode == 'local' %}selected{% endif %}>local</option>
+        <option value="openai" {% if defaults.mode == 'openai' %}selected{% endif %}>openai</option>
+      </select>
+    </label>
+    <label>
+      任务类型
+      <select name="task_type">
+        {% for item in ['plan', 'draft', 'audit', 'revise', 'research', 'lore'] %}
+        <option value="{{ item }}" {% if defaults.task_type == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Novel ID<input name="novel_id" value="{{ defaults.novel_id }}" /></label>
+    <label>Chapter ID<input name="chapter_id" value="{{ defaults.chapter_id }}" /></label>
+    <label>Volume ID<input name="volume_id" value="{{ defaults.volume_id }}" /></label>
+    <label>Act ID<input name="act_id" value="{{ defaults.act_id }}" /></label>
+    <label class="full">用户目标<textarea name="goal">{{ defaults.goal }}</textarea></label>
+    <div class="full"><button type="submit">运行</button></div>
+  </form>
+
+  {% if error %}
+    <div class="card error">{{ error }}</div>
+  {% endif %}
+
+  {% if result %}
+    <div class="card">
+      <h2>输出</h2>
+      <pre>{{ result.content }}</pre>
+      {% if result.metadata %}
+      <h3>Metadata</h3>
+      <pre>{{ result.metadata }}</pre>
+      {% endif %}
+    </div>
+  {% endif %}
+</body>
+</html>
